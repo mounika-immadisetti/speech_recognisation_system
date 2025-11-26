@@ -1,0 +1,26 @@
+!pip install SpeechRecognition pydub
+import speech_recognition as sr
+from pydub import AudioSegment
+from google.colab import files
+print("Upload a WAV or MP3 audio file...")
+uploaded = files.upload()
+audio_file = list(uploaded.keys())[0]
+print("Uploaded file:", audio_file)
+if audio_file.endswith(".mp3"):
+    sound = AudioSegment.from_mp3(audio_file)
+    wav_filename = audio_file.replace(".mp3", ".wav")
+    sound.export(wav_filename, format="wav")
+    audio_file = wav_filename
+    print("Converted MP3 to WAV:", audio_file)
+recognizer = sr.Recognizer()
+
+with sr.AudioFile(audio_file) as source:
+    print("Recognizing...")
+    audio_data = recognizer.record(source)
+
+try:
+    text = recognizer.recognize_google(audio_data)
+    print("\n=== TRANSCRIPTION ===\n")
+    print(text)
+except Exception as e:
+    print("Error:", e)
